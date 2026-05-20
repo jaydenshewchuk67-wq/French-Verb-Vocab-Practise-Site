@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+font-family:sans-serif;
+background:linear-gradient(135deg,#020617,#0f172a,#1e293b);
+color:white;
+text-align:center;
+}
+
+/* TITLE */
+h1{
+font-size:65px;
+background:linear-gradient(90deg,#fff,#60a5fa,#a78bfa);
+-webkit-background-clip:text;
+-webkit-text-fill-color:transparent;
+animation:glow 2s infinite alternate;
+}
+@keyframes glow{
+from{text-shadow:0 0 10px #60a5fa;}
+to{text-shadow:0 0 35px #a78bfa;}
+}
+
+/* BUTTONS */
+.btn{
+padding:10px 15px;
+margin:5px;
+border:none;
+border-radius:12px;
+cursor:pointer;
+background:#1e293b;
+color:white;
+font-weight:bold;
+transition:.2s;
+}
+.btn:hover{transform:scale(1.1);}
+
+<a href="PASTE_QUIZ_LINK_HERE" target="_self">
+  <button style="
+    font-size:22px;
+    padding:12px 25px;
+    border-radius:12px;
+    background:#22c55e;
+    color:black;
+    border:none;
+    cursor:pointer;
+  ">
+    🎮 Play Quiz
+  </button>
+</a>
+.blooket{background:#facc15;color:black;}
+
+/* SLIDE */
+.slide{
+background:#e2e8f0;
+color:black;
+padding:25px;
+margin:20px auto;
+border-radius:20px;
+max-width:900px;
+animation:fade .4s;
+}
+@keyframes fade{from{opacity:0;}to{opacity:1;}}
+
+.word{font-size:60px;font-weight:900;}
+.emoji{font-size:100px;}
+
+/* GRID */
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+gap:10px;
+padding:20px;
+}
+
+.card{
+background:#1e293b;
+padding:10px;
+border-radius:10px;
+cursor:pointer;
+transition:.3s;
+}
+.card:hover{transform:scale(1.05) rotate(1deg);}
+.card .en{display:none;}
+</style>
+</head>
+
+<body>
+
+<h1>French Verb Practise Website 🇫🇷</h1>
+
+<button class="btn quiz" onclick="window.open('https://script.google.com/macros/s/AKfycbyICKHNh-xmFwGN6gtxL1mhch6DFJq-HV9uhrkQ_c6gTx4oTgO62sgKdFHWw4R3JxER/exec','_blank')">🎮 Quiz</button>
+
+<a href="https://dashboard.blooket.com/set/6a06102fd71c7e238d8f8348" target="_blank">
+<button class="btn blooket">📚 Blooket</button>
+</a>
+
+<br>
+
+<button class="btn" onclick="setFilter('ALL')">ALL</button>
+<button class="btn" onclick="setFilter('ER')">ER</button>
+<button class="btn" onclick="setFilter('RE')">RE</button>
+<button class="btn" onclick="setFilter('IR')">IR</button>
+<button class="btn" onclick="setFilter('IRREGULAR')">IRREGULAR</button>
+
+<!-- SLIDESHOW -->
+<div class="slide">
+<div class="emoji" id="emoji"></div>
+<div class="word" id="fr"></div>
+<div id="en"></div>
+
+<button class="btn" onclick="reveal()">Reveal</button>
+<button class="btn" onclick="speakFR()">🔊 FR</button>
+<button class="btn" onclick="speakEN()">🔊 EN</button>
+<br>
+<button class="btn" style="font-size:30px" onclick="prev()">⬅</button>
+<button class="btn" style="font-size:30px" onclick="next()">➡</button>
+</div>
+
+<!-- FLASHCARDS -->
+<div class="grid" id="grid"></div>
+
+<script>
+
+const verbs = [
+{f:"acheter",e:"to buy",t:"ER",emoji:"💳🛒"},
+{f:"adorer",e:"to love",t:"ER",emoji:"😍"},
+{f:"aimer",e:"to love",t:"ER",emoji:"❤️"},
+{f:"appeler",e:"to call",t:"ER",emoji:"📞"},
+{f:"arriver",e:"to arrive",t:"ER",emoji:"🚶📍"},
+{f:"brosser",e:"to brush",t:"ER",emoji:"🪥"},
+{f:"chanter",e:"to sing",t:"ER",emoji:"🎤"},
+{f:"chercher",e:"to search",t:"ER",emoji:"🔍"},
+{f:"commencer",e:"to start",t:"ER",emoji:"🚀"},
+{f:"continuer",e:"to continue",t:"ER",emoji:"➡️"},
+{f:"corriger",e:"to correct",t:"ER",emoji:"✏️"},
+{f:"crier",e:"to scream",t:"ER",emoji:"😱"},
+{f:"danser",e:"to dance",t:"ER",emoji:"💃"},
+{f:"décider",e:"to decide",t:"ER",emoji:"🤔"},
+{f:"demander",e:"to ask",t:"ER",emoji:"🙋"},
+{f:"dessiner",e:"to draw",t:"ER",emoji:"🎨"},
+{f:"détester",e:"to hate",t:"ER",emoji:"😡"},
+{f:"discuter",e:"to discuss",t:"ER",emoji:"💬"},
+{f:"donner",e:"to give",t:"ER",emoji:"🎁"},
+{f:"écouter",e:"to listen",t:"ER",emoji:"🎧"},
+{f:"enlever",e:"to remove",t:"ER",emoji:"❌"},
+{f:"enseigner",e:"to teach",t:"ER",emoji:"👨‍🏫"},
+{f:"essayer",e:"to try",t:"ER",emoji:"🧪"},
+{f:"entrer",e:"to enter",t:"ER",emoji:"🚪➡️"},
+{f:"expliquer",e:"to explain",t:"ER",emoji:"🧠"},
+{f:"fabriquer",e:"to make",t:"ER",emoji:"🏗️"},
+{f:"fermer",e:"to close",t:"ER",emoji:"🔒"},
+{f:"gagner",e:"to win",t:"ER",emoji:"🏆"},
+{f:"goûter",e:"to taste",t:"ER",emoji:"👅"},
+{f:"grimper",e:"to climb",t:"ER",emoji:"🧗"},
+{f:"habiter",e:"to live",t:"ER",emoji:"🏠"},
+{f:"jouer",e:"to play",t:"ER",emoji:"🎮"},
+{f:"laver",e:"to wash",t:"ER",emoji:"🧼"},
+{f:"manger",e:"to eat",t:"ER",emoji:"🍔"},
+{f:"marcher",e:"to walk",t:"ER",emoji:"🚶"},
+{f:"monter",e:"to climb",t:"ER",emoji:"⬆️"},
+{f:"nager",e:"to swim",t:"ER",emoji:"🏊"},
+{f:"parler",e:"to speak",t:"ER",emoji:"🗣️"},
+{f:"penser",e:"to think",t:"ER",emoji:"💭"},
+{f:"porter",e:"to wear",t:"ER",emoji:"👕"},
+{f:"préparer",e:"to prepare",t:"ER",emoji:"🍳"},
+{f:"regarder",e:"to watch",t:"ER",emoji:"👀"},
+{f:"rester",e:"to stay",t:"ER",emoji:"🧍"},
+{f:"sauter",e:"to jump",t:"ER",emoji:"🦘"},
+{f:"signer",e:"to sign",t:"ER",emoji:"✍️"},
+{f:"supposer",e:"to suppose",t:"ER",emoji:"🤷"},
+{f:"toucher",e:"to touch",t:"ER",emoji:"👆"},
+{f:"travailler",e:"to work",t:"ER",emoji:"💼"},
+{f:"trouver",e:"to find",t:"ER",emoji:"🔎"},
+{f:"utiliser",e:"to use",t:"ER",emoji:"🛠️"},
+{f:"visiter",e:"to visit",t:"ER",emoji:"🏛️"},
+{f:"voler",e:"to fly",t:"ER",emoji:"✈️"},
+{f:"voyager",e:"to travel",t:"ER",emoji:"🌍"},
+
+{f:"attendre",e:"to wait",t:"RE",emoji:"⏳"},
+{f:"apprendre",e:"to learn",t:"RE",emoji:"📚"},
+{f:"comprendre",e:"to understand",t:"RE",emoji:"💡"},
+{f:"défendre",e:"to defend",t:"RE",emoji:"🛡️"},
+{f:"descendre",e:"to go down",t:"RE",emoji:"⬇️"},
+{f:"entendre",e:"to hear",t:"RE",emoji:"👂"},
+{f:"mordre",e:"to bite",t:"RE",emoji:"🦷"},
+{f:"perdre",e:"to lose",t:"RE",emoji:"❌"},
+{f:"prendre",e:"to take",t:"RE",emoji:"✋"},
+{f:"répondre",e:"to respond",t:"RE",emoji:"📩"},
+{f:"vendre",e:"to sell",t:"RE",emoji:"💰"},
+
+{f:"agir",e:"to act",t:"IR",emoji:"🎬"},
+{f:"choisir",e:"to choose",t:"IR",emoji:"✅"},
+{f:"dormir",e:"to sleep",t:"IR",emoji:"😴"},
+{f:"finir",e:"to finish",t:"IR",emoji:"🏁"},
+{f:"partir",e:"to leave",t:"IR",emoji:"🚪"},
+{f:"sortir",e:"to go out",t:"IR",emoji:"🌃"},
+
+{f:"aller",e:"to go",t:"IRREGULAR",emoji:"➡️"},
+{f:"avoir",e:"to have",t:"IRREGULAR",emoji:"📦"},
+{f:"boire",e:"to drink",t:"IRREGULAR",emoji:"🥤"},
+{f:"être",e:"to be",t:"IRREGULAR",emoji:"✨"},
+{f:"faire",e:"to do",t:"IRREGULAR",emoji:"🛠️"},
+{f:"lire",e:"to read",t:"IRREGULAR",emoji:"📖"},
+{f:"mettre",e:"to put",t:"IRREGULAR",emoji:"📥"},
+{f:"ouvrir",e:"to open",t:"IRREGULAR",emoji:"🔓"},
+{f:"pouvoir",e:"can",t:"IRREGULAR",emoji:"⚡"},
+{f:"recevoir",e:"to receive",t:"IRREGULAR",emoji:"📦"},
+{f:"savoir",e:"to know",t:"IRREGULAR",emoji:"🧠"},
+{f:"venir",e:"to come",t:"IRREGULAR",emoji:"⬅️"},
+{f:"vouloir",e:"to want",t:"IRREGULAR",emoji:"🤲"}
+];
+
+let filtered=[...verbs];
+let current=0;
+
+function setFilter(type){
+filtered = type==="ALL"?verbs:verbs.filter(v=>v.t===type);
+current=0;
+show();
+}
+
+function show(){
+let v=filtered[current];
+emoji.textContent=v.emoji;
+fr.textContent=v.f;
+en.textContent="";
+}
+
+function next(){current=(current+1)%filtered.length;show();}
+function prev(){current=(current-1+filtered.length)%filtered.length;show();}
+
+function reveal(){en.textContent=filtered[current].e;}
+
+function speakFR(){
+let msg=new SpeechSynthesisUtterance(filtered[current].f);
+msg.lang="fr-FR";
+speechSynthesis.speak(msg);
+}
+
+function speakEN(){
+let msg=new SpeechSynthesisUtterance(filtered[current].e);
+msg.lang="en-US";
+speechSynthesis.speak(msg);
+}
+
+function renderGrid(){
+let html="";
+verbs.forEach(v=>{
+html+=`
+<div class="card" onclick="flip(this)">
+<div>${v.emoji}</div>
+<b>${v.f}</b>
+<div class="en">${v.e}</div>
+</div>`;
+});
+grid.innerHTML=html;
+}
+
+function flip(card){
+let e=card.querySelector(".en");
+e.style.display=e.style.display==="block"?"none":"block";
+}
+
+renderGrid();
+show();
+
+</script>
+
+</body>
+</html>
